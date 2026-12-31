@@ -1,0 +1,42 @@
+
+name: Build Tafo Driving APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract Android project
+        run: |
+          mkdir project
+          unzip -q Tafo_Driving_Android_Studio_Projesi_GitHub_Hazir.zip -d project
+
+      - name: Build APK
+        working-directory: project/tafo_driving_android_project
+        run: |
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tafo-Driving-APK
+          path: project/tafo_driving_android_project/app/build/outputs/apk/debug/app-debug.apk
